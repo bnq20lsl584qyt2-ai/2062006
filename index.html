@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Telegram Stars - هدايا تيليجرام الحقيقية</title>
+<meta name="description" content="تطبيق تيليجرام مصغّر لربح هدايا تيليجرام الحقيقية بالماس والنجوم" />
+<meta name="theme-color" content="#0e1621" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --tg-bg:#0e1621;
+    --tg-bg-2:#17212b;
+    --tg-card:#1e2a37;
+    --tg-card-2:#243341;
+    --tg-blue:#3aa0ff;
+    --tg-blue-2:#2b87e3;
+    --tg-text:#ffffff;
+    --tg-muted:#7d8b99;
+    --tg-border:rgba(255,255,255,.06);
+    --tg-gold:#ffb547;
+  }
+  *{ -webkit-tap-highlight-color:transparent; }
+  html,body{
+    background:var(--tg-bg);
+    color:var(--tg-text);
+    font-family:'Cairo',system-ui,-apple-system,sans-serif;
+    overscroll-behavior:none;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  body{
+    background:
+      radial-gradient(1000px 600px at 80% -10%, rgba(58,160,255,.18), transparent 60%),
+      radial-gradient(800px 500px at -10% 30%, rgba(43,135,227,.12), transparent 60%),
+      linear-gradient(180deg,#0b1320,#0e1621 40%,#0b1320);
+    min-height:100vh;
+  }
+  /* Diamond icon style (telegram-like) */
+  .diamond{
+    display:inline-block;width:1em;height:1em;vertical-align:-2px;
+    background:linear-gradient(135deg,#7fd0ff,#3aa0ff 50%,#1e6fc7);
+    clip-path:polygon(50% 0,100% 35%,80% 100%,20% 100%,0 35%);
+    filter: drop-shadow(0 2px 4px rgba(58,160,255,.45));
+  }
+  .star-ico{
+    display:inline-block;width:1em;height:1em;vertical-align:-2px;
+    background:linear-gradient(135deg,#ffe27a,#ffb547 60%,#e58a00);
+    clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+    filter: drop-shadow(0 2px 4px rgba(255,181,71,.5));
+  }
+  .glass{ background:rgba(30,42,55,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);}
+  .card{ background:var(--tg-card); border:1px solid var(--tg-border); border-radius:18px;}
+  .chip{ background:var(--tg-card); border:1px solid var(--tg-border); border-radius:14px;}
+  .chip.active{ border-color:var(--tg-blue); box-shadow:0 0 0 2px rgba(58,160,255,.2) inset;}
+  .btn-blue{
+    background:linear-gradient(180deg,#3aa0ff,#2b87e3);
+    box-shadow:0 8px 24px -6px rgba(58,160,255,.55), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .btn-blue:active{ transform:scale(.98);}
+  /* Prize card - large like telegram gifts */
+  .prize-card{
+    position:relative;
+    background:linear-gradient(180deg,#22303d,#1a2632);
+    border:1px solid rgba(255,255,255,.05);
+    border-radius:22px;
+    aspect-ratio: 3/4;
+    overflow:hidden;
+    transition:transform .25s ease, border-color .25s;
+  }
+  .prize-card.selected{
+    border-color:#ffb547;
+    box-shadow:0 0 0 2px rgba(255,181,71,.25), 0 12px 30px -10px rgba(255,181,71,.35);
+  }
+  .prize-emoji{
+    font-size:84px; line-height:1;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,.5));
+    transform: translateZ(0);
+  }
+  .price-pill{
+    background:#0e1621; border:1px solid rgba(255,255,255,.06);
+    border-radius:999px; padding:4px 10px; font-weight:800; font-size:13px;
+    display:inline-flex; align-items:center; gap:4px;
+  }
+  /* Bottom nav */
+  .nav-btn{ display:flex;flex-direction:column;align-items:center;gap:2px; color:#7d8b99; font-size:11px; padding:8px 4px; flex:1;}
+  .nav-btn.active{ color:#3aa0ff; }
+  .nav-btn .ico{ font-size:22px; }
+  .nav-btn.center .ico{
+    font-size:30px; width:54px;height:54px; border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#3aa0ff,#2b87e3);
+    color:#fff; margin-top:-22px;
+    box-shadow:0 10px 24px -6px rgba(58,160,255,.6);
+    border:4px solid #0e1621;
+  }
+  /* Toggle */
+  .switch{ width:46px;height:26px; background:#2a3a4a; border-radius:999px; position:relative; transition:.2s;}
+  .switch::after{ content:""; position:absolute; top:3px; left:3px; width:20px;height:20px; background:#fff; border-radius:50%; transition:.2s;}
+  .switch.on{ background:#3aa0ff;}
+  .switch.on::after{ left:23px;}
+  /* Spin animation */
+  @keyframes pop { 0%{transform:scale(.6);opacity:0} 60%{transform:scale(1.1);opacity:1} 100%{transform:scale(1)} }
+  .pop{ animation: pop .5s cubic-bezier(.2,.9,.3,1.2);}
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .shake{ animation:shake .4s;}
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .float{ animation: float 2.4s ease-in-out infinite;}
+  @keyframes shine {
+    0%{ transform: translateX(-120%) rotate(20deg);}
+    100%{ transform: translateX(220%) rotate(20deg);}
+  }
+  .shine-overlay{
+    position:absolute; inset:0; pointer-events:none; overflow:hidden; border-radius:inherit;
+  }
+  .shine-overlay::after{
+    content:""; position:absolute; top:0; left:0; width:60%; height:200%;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+    animation: shine 3.2s ease-in-out infinite;
+  }
+  /* Modal */
+  .modal-bg{
+    position:fixed; inset:0; background:rgba(0,0,0,.78); backdrop-filter: blur(8px);
+    z-index:80; display:none; align-items:center; justify-content:center; padding:16px;
+  }
+  .modal-bg.show{ display:flex;}
+  .modal-card{
+    background:linear-gradient(180deg,#1a2632,#0e1621);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:22px; width:100%; max-width:380px; padding:22px; text-align:center;
+  }
+  .scroll-hide::-webkit-scrollbar{ display:none;}
+  .scroll-hide{ scrollbar-width:none;}
+  /* page transitions */
+  .page{ display:none; padding-bottom: 110px;}
+  .page.active{ display:block; animation: fadeIn .25s ease;}
+  @keyframes fadeIn { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)}}
+  /* progress */
+  .progress{ height:6px; background:#22303d; border-radius:999px; overflow:hidden;}
+  .progress > div{ height:100%; background:linear-gradient(90deg,#3aa0ff,#7fd0ff); border-radius:999px;}
+  /* tag ribbon */
+  .ribbon{
+    position:absolute; top:8px; right:-30px; transform:rotate(45deg);
+    background:linear-gradient(90deg,#3aa0ff,#2b87e3);
+    color:#fff; font-size:10px; font-weight:800; padding:3px 32px;
+    box-shadow:0 4px 10px rgba(0,0,0,.3);
+  }
+  .ribbon.gold{ background:linear-gradient(90deg,#ffd86b,#ffb547);}
+  .ribbon.purple{ background:linear-gradient(90deg,#a96bff,#7e3aff);}
+  .ribbon.red{ background:linear-gradient(90deg,#ff6b6b,#e23a3a);}
+  /* glow border */
+  .glow-gold{ box-shadow:0 0 0 2px rgba(255,181,71,.45), 0 14px 36px -10px rgba(255,181,71,.5);}
+  /* hide scroll on body when modal */
+  body.lock{ overflow:hidden;}
+  /* admin badge */
+  .admin-pill{ background:linear-gradient(90deg,#ff6b6b,#ffb547); color:#000; font-weight:800; font-size:11px; padding:3px 8px; border-radius:999px;}
+</style>
+</head>
+<body class="dark">
+
+<!-- ============ TOP BAR (Telegram-style header) ============ -->
+<div class="sticky top-0 z-40 glass border-b border-white/5">
+  <div class="flex items-center justify-between px-4 py-3">
+    <button id="closeBtn" class="flex items-center gap-1 text-sm text-white/90">
+      <span class="text-lg">✕</span><span>إغلاق</span>
+    </button>
+    <div class="flex items-center gap-3 text-white/80">
+      <span class="text-xl">⌄</span>
+      <span class="text-xl">⋮</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HEADER USER STRIP ============ -->
+<div class="px-4 pt-3">
+  <div class="flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <button id="avatarBtn" class="relative w-12 h-12 rounded-full overflow-hidden ring-2 ring-[#3aa0ff]/40">
+        <img id="avatarImg" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Hacker&backgroundColor=7e3aff" class="w-full h-full object-cover" alt="avatar"/>
+        <span class="absolute -bottom-0 -right-0 w-3.5 h-3.5 bg-green-400 border-2 border-[#0e1621] rounded-full"></span>
+      </button>
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="userName" class="font-bold text-[15px]">المبرمج</span>
+          <span title="case">🧳</span>
+        </div>
+        <div class="flex items-center gap-2 mt-1">
+          <div class="text-[11px] text-white/60">مس . 1</div>
+          <div class="w-16 h-1 bg-white/10 rounded-full overflow-hidden"><div class="h-full w-1/3 bg-[#3aa0ff]"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 chip px-3 py-1.5">
+      <span id="balanceTop" class="font-extrabold text-[15px]">0</span>
+      <span class="diamond text-[16px]"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ PAGES ============================ -->
+<main class="px-4 mt-4">
+
+  <!-- ===== PAGE: PLAY (الصب / المركز) ===== -->
+  <section id="page-play" class="page active">
+    <!-- Bet selector -->
+    <div class="flex gap-2 overflow-x-auto scroll-hide pb-1" id="betRow">
+      <!-- bets injected -->
+    </div>
+
+    <!-- Prizes carousel - large telegram-style cards -->
+    <div class="mt-4 grid grid-cols-2 gap-3" id="prizeGrid">
+      <!-- prize cards injected -->
+    </div>
+
+    <!-- Action button + DEMO toggle -->
+    <div class="mt-5 flex items-center gap-3">
+      <button id="playBtn" class="btn-blue flex-1 h-14 rounded-2xl font-extrabold text-[17px] flex items-center justify-center gap-2">
+        <span class="diamond text-[20px]"></span>
+        <span id="playBtnLabel">أنا محظوظ، ابدأ! 25</span>
+      </button>
+      <div class="flex flex-col items-center gap-1">
+        <span class="text-[11px] text-white/60 font-bold">DEMO</span>
+        <button id="demoToggle" class="switch" aria-label="demo"></button>
+      </div>
+    </div>
+
+    <!-- Win chances grid -->
+    <div class="mt-6 text-center text-white/70 text-sm">يمكنك الفوز بـ...</div>
+    <div class="mt-3 grid grid-cols-4 gap-2.5" id="winGrid">
+      <!-- win odds injected -->
+    </div>
+
+    <!-- Recent wins (live feed) -->
+    <div class="mt-6">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-bold text-[15px]">آخر الفائزين 🏆</h3>
+        <span class="text-[11px] text-white/50">مباشر</span>
+      </div>
+      <div id="liveFeed" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE: TASKS (المهام) ===== -->
+  <section id="page-tasks" class="page">
+    <h2 class="font-extrabold text-lg mb-3">المهام اليومية</h2>
+    <div id="tasksList" class="space-y-3"></div>
+  </section>
+
+  <!-- ===== PAGE: GIFTS (الهدايا المجانية) ===== -->
+  <section id="page-gifts" class="page">
+    <h2 class="font-extrabold text-lg mb-3">الهدايا المجانية 🎁</h2>
+    <div class="card p-4 mb-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="font-bold">المكافأة اليومية</div>
+          <div class="text-xs text-white/60 mt-1" id="dailyTimer">جاهز للمطالبة</div>
+        </div>
+        <button id="dailyBtn" class="btn-blue px-5 h-11 rounded-xl font-bold">استلام</button>
+      </div>
+    </div>
+    <div id="freeGiftsList" class="grid grid-cols-2 gap-3"></div>
+  </section>
+
+  <!-- ===== PAGE: TOURNAMENT (البطولات) ===== -->
+  <section id="page-tour" class="page">
+    <h2 class="font-extrabold text-lg mb-3">البطولات 🏆</h2>
+    <div class="card p-4 text-center">
+      <div class="text-5xl mb-2">🏆</div>
+      <div class="font-bold">بطولة الأسبوع</div>
+      <div class="text-xs text-white/60 mt-1">ينتهي خلال <span id="tourTimer">--</span></div>
+      <div class="mt-4 progress"><div id="tourBar" style="width:0%"></div></div>
+      <div class="mt-4 grid grid-cols-3 gap-2 text-sm">
+        <div class="card p-3"><div class="text-2xl">🥇</div><div class="font-bold mt-1">1000<span class="diamond mr-1"></span></div></div>
+        <div class="card p-3"><div class="text-2xl">🥈</div><div class="font-bold mt-1">500<span class="diamond mr-1"></span></div></div>
+        <div class="card p-3"><div class="text-2xl">🥉</div><div class="font-bold mt-1">250<span class="diamond mr-1"></span></div></div>
+      </div>
+    </div>
+    <div class="mt-4">
+      <h3 class="font-bold mb-2">المتصدرون</h3>
+      <div id="leaderboard" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE: PROFILE (الملف الشخصي) ===== -->
+  <section id="page-profile" class="page">
+    <div class="card p-4 text-center">
+      <img id="profileAvatar" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Hacker&backgroundColor=7e3aff" class="w-20 h-20 rounded-full mx-auto ring-4 ring-[#3aa0ff]/30"/>
+      <div id="profileName" class="font-extrabold text-lg mt-2">المبرمج</div>
+      <div class="text-xs text-white/50">@user · المستوى <span id="profileLevel">1</span></div>
+      <div class="grid grid-cols-3 gap-2 mt-4">
+        <div class="card p-3"><div class="text-xs text-white/60">الرصيد</div><div class="font-extrabold mt-1"><span id="profileBalance">0</span> <span class="diamond"></span></div></div>
+        <div class="card p-3"><div class="text-xs text-white/60">الفوز</div><div class="font-extrabold mt-1" id="profileWins">0</div></div>
+        <div class="card p-3"><div class="text-xs text-white/60">الإحالات</div><div class="font-extrabold mt-1" id="profileRefs">0</div></div>
+      </div>
+    </div>
+
+    <div class="card p-4 mt-3">
+      <div class="font-bold mb-2">رابط الإحالة الخاص بك</div>
+      <div class="flex gap-2">
+        <input id="refLink" readonly class="flex-1 bg-[#0e1621] border border-white/5 rounded-xl px-3 py-2.5 text-xs text-white/80 font-mono"/>
+        <button id="copyRef" class="btn-blue px-4 rounded-xl font-bold text-sm">نسخ</button>
+      </div>
+      <button id="inviteBtn" class="mt-3 w-full btn-blue h-11 rounded-xl font-bold flex items-center justify-center gap-2">
+        <span>📤</span> دعوة الأصدقاء
+      </button>
+    </div>
+
+    <div class="card p-4 mt-3">
+      <div class="font-bold mb-3">تحميل التطبيق على الجوال</div>
+      <div class="grid grid-cols-2 gap-2">
+        <a href="https://telegram.org/dl/android" target="_blank" rel="noopener" class="card !bg-[#0e1621] p-3 flex items-center gap-2 justify-center">
+          <span class="text-2xl">🤖</span><div class="text-right"><div class="text-[10px] text-white/50">حمّل من</div><div class="font-bold text-sm">Android APK</div></div>
+        </a>
+        <a href="https://apps.apple.com/app/telegram-messenger/id686449807" target="_blank" rel="noopener" class="card !bg-[#0e1621] p-3 flex items-center gap-2 justify-center">
+          <span class="text-2xl"></span><div class="text-right"><div class="text-[10px] text-white/50">حمّل من</div><div class="font-bold text-sm">App Store</div></div>
+        </a>
+      </div>
+      <a href="https://desktop.telegram.org/" target="_blank" rel="noopener" class="mt-2 block card !bg-[#0e1621] p-3 text-center font-bold text-sm">
+        💻 تيليجرام للحاسوب — Windows / Mac / Linux
+      </a>
+    </div>
+
+    <div class="card p-4 mt-3">
+      <div class="font-bold mb-2">سجل المعاملات</div>
+      <div id="historyList" class="space-y-2 max-h-60 overflow-y-auto scroll-hide"></div>
+    </div>
+
+    <button id="contactBtn" class="mt-3 w-full card p-3 text-center font-bold text-[#3aa0ff]">
+      تواصل مع الدعم @og5_i
+    </button>
+  </section>
+
+</main>
+
+<!-- ============ BOTTOM NAV ============ -->
+<nav class="fixed bottom-0 inset-x-0 z-40 glass border-t border-white/5" style="padding-bottom: env(safe-area-inset-bottom);">
+  <div class="flex items-end justify-between max-w-[520px] mx-auto px-2 pt-1">
+    <button class="nav-btn" data-page="tour"><span class="ico">🏆</span><span>البطولات</span></button>
+    <button class="nav-btn" data-page="gifts"><span class="ico">🎁</span><span>الهدايا المجانية</span></button>
+    <button class="nav-btn center active" data-page="play"><span class="ico">🎲</span><span class="mt-1">الصب</span></button>
+    <button class="nav-btn" data-page="tasks"><span class="ico">🎯</span><span>المهام</span></button>
+    <button class="nav-btn" data-page="profile"><span class="ico">👤</span><span>الملف الشخصي</span></button>
+  </div>
+</nav>
+
+<!-- ============ MODAL: SPIN RESULT ============ -->
+<div id="spinModal" class="modal-bg">
+  <div class="modal-card relative">
+    <button class="absolute top-3 left-3 text-white/60 text-2xl" onclick="closeModal('spinModal')">✕</button>
+    <div id="spinTitle" class="text-sm text-white/70 mb-1">جارٍ السحب...</div>
+    <div id="spinEmoji" class="text-[110px] my-3 pop">🎁</div>
+    <div id="spinText" class="text-white/80 text-sm mb-4">حظًا موفقًا</div>
+    <div id="spinAction" class="hidden">
+      <button onclick="claimWin()" class="btn-blue w-full h-12 rounded-2xl font-extrabold">المطالبة بالجائزة</button>
+      <a id="contactWin" href="https://t.me/og5_i" target="_blank" class="block mt-2 text-[#3aa0ff] text-sm font-bold">تواصل مع @og5_i لاستلام الهدية</a>
+    </div>
+    <button id="spinClose" class="hidden btn-blue w-full h-12 rounded-2xl font-extrabold mt-2" onclick="closeModal('spinModal')">حسنًا</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: DEMO INFO ============ -->
+<div id="demoModal" class="modal-bg">
+  <div class="modal-card relative">
+    <button class="absolute top-3 left-3 text-white/60 text-2xl" onclick="closeModal('demoModal')">✕</button>
+    <div class="text-sm text-white/70 mb-1">هدية تجريبية</div>
+    <div class="text-[100px] my-3 float">🎁</div>
+    <div class="text-white/80 text-sm mb-5">الوضع التجريبي لاختبار الفرص.</div>
+    <button onclick="toggleDemo(false)" class="btn-blue w-full h-12 rounded-2xl font-extrabold">تعطيل الوضع التجريبي</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: ADMIN LOGIN ============ -->
+<div id="adminLogin" class="modal-bg">
+  <div class="modal-card relative">
+    <button class="absolute top-3 left-3 text-white/60 text-2xl" onclick="closeModal('adminLogin')">✕</button>
+    <div class="text-4xl mb-2">🔐</div>
+    <div class="font-extrabold text-lg mb-1">دخول لوحة الإدارة</div>
+    <div class="text-xs text-white/60 mb-4">أدخل كلمة المرور</div>
+    <input id="adminPass" type="password" maxlength="12" placeholder="••••" class="w-full bg-[#0e1621] border border-white/10 rounded-xl px-4 py-3 text-center font-mono text-lg tracking-widest mb-3"/>
+    <button onclick="adminLogin()" class="btn-blue w-full h-12 rounded-2xl font-extrabold">دخول</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: ADMIN PANEL ============ -->
+<div id="adminPanel" class="modal-bg">
+  <div class="modal-card relative" style="max-width:420px; max-height:90vh; overflow-y:auto;">
+    <button class="absolute top-3 left-3 text-white/60 text-2xl" onclick="closeModal('adminPanel')">✕</button>
+    <div class="flex items-center justify-center gap-2 mb-4">
+      <span class="admin-pill">ADMIN 2026</span>
+      <div class="font-extrabold text-lg">لوحة التحكم</div>
+    </div>
+
+    <div class="space-y-3 text-right">
+      <div class="card p-3">
+        <div class="text-xs text-white/60 mb-1">رصيد المستخدم الحالي</div>
+        <div class="flex gap-2">
+          <input id="adm-balance" type="number" class="flex-1 bg-[#0e1621] border border-white/10 rounded-lg px-3 py-2 text-sm"/>
+          <button onclick="admSet('balance')" class="btn-blue px-3 rounded-lg text-sm font-bold">تطبيق</button>
+        </div>
+      </div>
+
+      <div class="card p-3">
+        <div class="text-xs text-white/60 mb-2">احتمال الفوز</div>
+        <select id="adm-winrate" class="w-full bg-[#0e1621] border border-white/10 rounded-lg px-3 py-2 text-sm">
+          <option value="0.05">صعب جدًا (5%)</option>
+          <option value="0.15">متوسط (15%)</option>
+          <option value="0.35">سهل (35%)</option>
+          <option value="0.7">مضمون (70%)</option>
+          <option value="1">دائم الفوز (100%)</option>
+        </select>
+      </div>
+
+      <div class="card p-3">
+        <div class="text-xs text-white/60 mb-1">المكافأة اليومية</div>
+        <input id="adm-daily" type="number" class="w-full bg-[#0e1621] border border-white/10 rounded-lg px-3 py-2 text-sm"/>
+      </div>
+
+      <div class="card p-3 flex items-center justify-between">
+        <div class="text-sm font-bold">وضع الصيانة</div>
+        <button id="adm-maint" class="switch" onclick="this.classList.toggle('on')"></button>
+      </div>
+
+      <div class="card p-3 flex items-center justify-between">
+        <div class="text-sm font-bold">السماح بالسحب</div>
+        <button id="adm-withdraw" class="switch on" onclick="this.classList.toggle('on')"></button>
+      </div>
+
+      <div class="card p-3">
+        <div class="text-xs text-white/60 mb-1">رسالة بث للجميع</div>
+        <textarea id="adm-broadcast" rows="2" class="w-full bg-[#0e1621] border border-white/10 rounded-lg px-3 py-2 text-sm"></textarea>
+        <button onclick="admBroadcast()" class="mt-2 btn-blue w-full h-10 rounded-lg text-sm font-bold">إرسال</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="admReset()" class="card p-3 text-sm font-bold text-red-400">♻️ تصفير</button>
+        <button onclick="admExport()" class="card p-3 text-sm font-bold text-[#3aa0ff]">📤 تصدير</button>
+      </div>
+
+      <button onclick="admSave()" class="btn-blue w-full h-12 rounded-xl font-extrabold">حفظ كل الإعدادات</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[90] glass border border-white/10 px-4 py-2.5 rounded-2xl text-sm font-bold opacity-0 transition pointer-events-none"></div>
+
+<script>
+/* ============================================================
+   STATE & PERSISTENCE
+   ============================================================ */
+const LS_KEY = 'tg_stars_v3';
+const ADMIN_PASS = '2026';
+
+const DEFAULTS = {
+  balance: 0,
+  wins: 0,
+  refs: 0,
+  level: 1,
+  selectedBet: 25,
+  selectedPrize: 0,
+  demo: false,
+  history: [],
+  lastDaily: 0,
+  tasks: {},
+  settings: {
+    winrate: 0.15,
+    daily: 50,
+    maintenance: false,
+    withdraw: true
+  }
+};
+
+let state = loadState();
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return structuredClone(DEFAULTS);
+    return Object.assign(structuredClone(DEFAULTS), JSON.parse(raw));
+  }catch(e){ return structuredClone(DEFAULTS);}
+}
+function saveState(){ localStorage.setItem(LS_KEY, JSON.stringify(state));}
+
+/* ============================================================
+   DATA: BETS, PRIZES, WIN GRID
+   ============================================================ */
+const BETS = [25, 50, 100, 250, 500, 1000, 2500];
+
+// Prizes shown in carousel (mimics telegram premium gifts)
+const PRIZES = [
+  { name:'وردة', emoji:'🌹', cost:25, ribbon:null },
+  { name:'حقيبة BONUS', emoji:'💼', cost:'BONUS', ribbon:{text:'BONUS', cls:'gold'} },
+  { name:'شامبانيا', emoji:'🍾', cost:50, ribbon:null },
+  { name:'كأس ذهبية', emoji:'🏆', cost:100, ribbon:{text:'ذهبية', cls:'gold'} },
+  { name:'خاتم ألماس', emoji:'💍', cost:250, ribbon:{text:'فاخر', cls:'purple'} },
+  { name:'تاج ملكي', emoji:'👑', cost:500, ribbon:{text:'ملكي', cls:'gold'} },
+  { name:'صاروخ', emoji:'🚀', cost:1000, ribbon:{text:'نادر', cls:'red'} },
+  { name:'قلب ذهبي', emoji:'💖', cost:50, ribbon:null },
+  { name:'كنز', emoji:'💎', cost:100, ribbon:null },
+  { name:'سيارة فاخرة', emoji:'🏎️', cost:2500, ribbon:{text:'أسطوري', cls:'red'} },
+];
+
+// Win-chances grid (like the screenshot: 4 columns)
+const WIN_ITEMS = [
+  { emoji:'💎', label:'CRYSTALS', odds:'0.45%', amount:250, ribbon:'CRYSTALS' },
+  { emoji:'🏆', label:'كأس', odds:'1.31%', amount:100 },
+  { emoji:'💎', label:'ألماسة', odds:'1.31%', amount:100 },
+  { emoji:'💍', label:'خاتم', odds:'1.31%', amount:100 },
+  { emoji:'🌹', label:'وردة', odds:'12%', amount:30 },
+  { emoji:'🍾', label:'شامبانيا', odds:'8%', amount:50 },
+  { emoji:'🎁', label:'هدية', odds:'15%', amount:25 },
+  { emoji:'⭐', label:'نجمة', odds:'10%', amount:40 },
+  { emoji:'🚀', label:'صاروخ', odds:'0.8%', amount:200 },
+  { emoji:'👑', label:'تاج', odds:'0.5%', amount:500 },
+  { emoji:'🏎️', label:'سيارة', odds:'0.1%', amount:2500 },
+  { emoji:'💖', label:'قلب', odds:'14%', amount:30 },
+];
+
+const TASKS = [
+  { id:'join', title:'انضم لقناتنا الرسمية', reward:50, action:'https://t.me/og5_i' },
+  { id:'invite3', title:'ادعُ 3 أصدقاء', reward:150, type:'ref', target:3 },
+  { id:'play5', title:'العب 5 مرات', reward:100, type:'play', target:5 },
+  { id:'win1', title:'افز بجائزة واحدة', reward:75, type:'win', target:1 },
+  { id:'share', title:'شارك التطبيق', reward:40, action:'share' },
+  { id:'invite10', title:'ادعُ 10 أصدقاء', reward:500, type:'ref', target:10 },
+];
+
+const FREE_GIFTS = [
+  { emoji:'🎁', name:'هدية ترحيبية', amount:25, claimable:true },
+  { emoji:'🌹', name:'وردة مجانية', amount:15, claimable:true },
+  { emoji:'⭐', name:'نجمة الحظ', amount:30, claimable:true },
+  { emoji:'💎', name:'ألماسة', amount:40, claimable:true },
+];
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+function $(s, root=document){ return root.querySelector(s);}
+function $$(s, root=document){ return [...root.querySelectorAll(s)];}
+
+function renderBets(){
+  const row = $('#betRow');
+  row.innerHTML = BETS.map(b => `
+    <button class="chip ${state.selectedBet===b?'active':''} px-4 py-2.5 flex items-center gap-1.5 shrink-0 font-extrabold" data-bet="${b}">
+      <span>${b}</span><span class="diamond text-[18px]"></span>
+    </button>
+  `).join('');
+  row.querySelectorAll('button').forEach(btn => btn.onclick = () => {
+    state.selectedBet = +btn.dataset.bet; saveState(); renderBets(); renderPlayBtn();
+  });
+}
+
+function renderPrizes(){
+  const grid = $('#prizeGrid');
+  // show first 4 prominently (2x2 like screenshot then scroll feel via more grid)
+  grid.innerHTML = PRIZES.map((p, i) => `
+    <div class="prize-card ${state.selectedPrize===i?'selected glow-gold':''}" data-prize="${i}">
+      ${p.ribbon ? `<div class="ribbon ${p.ribbon.cls}">${p.ribbon.text}</div>`:''}
+      <div class="shine-overlay"></div>
+      <div class="absolute inset-0 flex flex-col items-center justify-center">
+        <div class="prize-emoji float">${p.emoji}</div>
+        <div class="mt-3 ${p.cost==='BONUS'?'text-[#ffb547] font-extrabold text-lg':''}">
+          ${p.cost==='BONUS' ? 'BONUS' : `<span class="price-pill"><span>${p.cost}</span><span class="diamond text-[14px]"></span></span>`}
+        </div>
+      </div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.prize-card').forEach(el => el.onclick = () => {
+    state.selectedPrize = +el.dataset.prize; saveState(); renderPrizes();
+    haptic('light');
+  });
+}
+
+function renderWinGrid(){
+  $('#winGrid').innerHTML = WIN_ITEMS.map(w => `
+    <div class="card p-2.5 relative overflow-hidden">
+      ${w.ribbon ? `<div class="absolute top-1 right-1 text-[8px] font-extrabold bg-[#3aa0ff] text-white px-1.5 py-0.5 rounded -rotate-12">${w.ribbon}</div>`:''}
+      <div class="text-3xl text-center">${w.emoji}</div>
+      <div class="text-center text-[11px] text-white/60 mt-1">${w.odds}</div>
+      <div class="text-center text-[12px] font-extrabold mt-0.5 flex items-center justify-center gap-1">
+        ${w.amount}<span class="diamond text-[12px]"></span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderPlayBtn(){
+  $('#playBtnLabel').textContent = state.demo ? 'أنا محظوظ، ابدأ!' : `أنا محظوظ، ابدأ! ${state.selectedBet}`;
+  const sw = $('#demoToggle');
+  sw.classList.toggle('on', state.demo);
+}
+
+function renderBalance(){
+  $('#balanceTop').textContent = formatNum(state.balance);
+  $('#profileBalance').textContent = formatNum(state.balance);
+  $('#profileWins').textContent = state.wins;
+  $('#profileRefs').textContent = state.refs;
+  $('#profileLevel').textContent = state.level;
+}
+
+function renderTasks(){
+  $('#tasksList').innerHTML = TASKS.map(t => {
+    const done = state.tasks[t.id]?.done;
+    let progress = '';
+    if(t.type==='ref'){ progress = `${state.refs}/${t.target}`;}
+    else if(t.type==='play'){ progress = `${state.tasks.playCount||0}/${t.target}`;}
+    else if(t.type==='win'){ progress = `${state.wins}/${t.target}`;}
+    return `
+    <div class="card p-3 flex items-center gap-3">
+      <div class="w-11 h-11 rounded-full bg-[#0e1621] flex items-center justify-center text-2xl">${done?'✅':'🎯'}</div>
+      <div class="flex-1">
+        <div class="font-bold text-sm">${t.title}</div>
+        <div class="text-[11px] text-white/60 mt-0.5">+${t.reward} 💎 ${progress?`· ${progress}`:''}</div>
+      </div>
+      <button class="${done?'bg-white/10 text-white/40':'btn-blue'} px-4 h-9 rounded-xl text-sm font-bold" ${done?'disabled':''} data-task="${t.id}">
+        ${done?'تم':'ابدأ'}
+      </button>
+    </div>`;
+  }).join('');
+  $$('#tasksList button[data-task]').forEach(b => b.onclick = ()=>doTask(b.dataset.task));
+}
+
+function renderGifts(){
+  $('#freeGiftsList').innerHTML = FREE_GIFTS.map((g,i) => `
+    <div class="card p-4 text-center">
+      <div class="text-5xl float">${g.emoji}</div>
+      <div class="font-bold text-sm mt-2">${g.name}</div>
+      <div class="text-xs text-white/60 mt-1">${g.amount} <span class="diamond"></span></div>
+      <button onclick="claimFree(${i},${g.amount})" class="mt-3 btn-blue w-full h-9 rounded-xl text-sm font-bold">استلام</button>
+    </div>
+  `).join('');
+}
+
+function renderHistory(){
+  const list = $('#historyList');
+  if(!state.history.length){ list.innerHTML = '<div class="text-xs text-white/40 text-center py-4">لا توجد معاملات بعد</div>'; return;}
+  list.innerHTML = state.history.slice(0,30).map(h=>`
+    <div class="flex items-center justify-between text-sm py-1.5 border-b border-white/5">
+      <span class="text-white/70">${h.text}</span>
+      <span class="font-bold ${h.amount>=0?'text-green-400':'text-red-400'}">${h.amount>=0?'+':''}${h.amount} 💎</span>
+    </div>
+  `).join('');
+}
+
+function renderLeaderboard(){
+  const fakers = [
+    {n:'أحمد العتيبي', s:9850},{n:'سارة محمد', s:8230},{n:'خالد ٩٩', s:7110},
+    {n:'نور الإمارات', s:6540},{n:'يوسف', s:5200},{n:'ليلى', s:4830}
+  ];
+  $('#leaderboard').innerHTML = fakers.map((f,i)=>`
+    <div class="card p-3 flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-[#0e1621] flex items-center justify-center font-bold text-sm">${i+1}</div>
+      <div class="flex-1 font-bold text-sm">${f.n}</div>
+      <div class="text-sm font-extrabold">${f.s} 💎</div>
+    </div>
+  `).join('');
+}
+
+function renderLiveFeed(){
+  const names = ['محمد','أحمد','فاطمة','علي','نورة','يوسف','ليلى','عمر','خالد','مريم'];
+  const items = WIN_ITEMS.slice(0,6);
+  $('#liveFeed').innerHTML = Array.from({length:5}).map(()=>{
+    const n = names[Math.floor(Math.random()*names.length)];
+    const it = items[Math.floor(Math.random()*items.length)];
+    return `<div class="card p-3 flex items-center gap-3">
+      <div class="text-2xl">${it.emoji}</div>
+      <div class="flex-1 text-sm"><b>${n}</b> فاز بـ <b>${it.amount} 💎</b> (${it.label})</div>
+      <div class="text-[10px] text-white/40">${Math.floor(Math.random()*59)+1}د</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+function play(){
+  if(state.settings.maintenance){ toast('🛠️ التطبيق قيد الصيانة'); return;}
+  const bet = state.selectedBet;
+  if(!state.demo){
+    if(state.balance < bet){
+      toast('💎 رصيدك غير كافٍ! اربح من المهام أولًا');
+      switchPage('tasks'); return;
+    }
+    state.balance -= bet;
+    state.history.unshift({text:`رهان ${bet}`, amount:-bet, t:Date.now()});
+  }
+  state.tasks.playCount = (state.tasks.playCount||0)+1;
+  saveState(); renderBalance(); renderTasks();
+  haptic('medium');
+
+  // Show spinning modal
+  openModal('spinModal');
+  $('#spinTitle').textContent = state.demo ? 'سحب تجريبي...' : 'جارٍ السحب...';
+  $('#spinAction').classList.add('hidden');
+  $('#spinClose').classList.add('hidden');
+  $('#spinText').textContent = 'حظًا موفقًا 🍀';
+  const emojis = ['🎁','🎰','🎲','✨','💫','🎊'];
+  let i = 0;
+  const spin = setInterval(()=>{
+    $('#spinEmoji').textContent = emojis[i++ % emojis.length];
+  }, 90);
+
+  setTimeout(()=>{
+    clearInterval(spin);
+    const won = Math.random() < state.settings.winrate;
+    if(won){
+      const prize = WIN_ITEMS[Math.floor(Math.random()*WIN_ITEMS.length)];
+      $('#spinEmoji').textContent = prize.emoji;
+      $('#spinEmoji').classList.add('pop');
+      $('#spinTitle').textContent = '🎉 مبروك! لقد فزت';
+      $('#spinText').innerHTML = `<b>${prize.label}</b> بقيمة <b>${prize.amount} 💎</b>`;
+      $('#spinAction').classList.remove('hidden');
+      window.__pendingWin = prize;
+      haptic('success');
+    } else {
+      $('#spinEmoji').textContent = '😔';
+      $('#spinTitle').textContent = 'حظًا أوفر';
+      $('#spinText').textContent = 'لم تفز هذه المرة، جرب مجددًا!';
+      $('#spinClose').classList.remove('hidden');
+      haptic('error');
+    }
+  }, 2200);
+}
+
+function claimWin(){
+  const p = window.__pendingWin; if(!p) return;
+  if(!state.demo){
+    state.balance += p.amount;
+    state.wins += 1;
+    state.history.unshift({text:`فوز: ${p.label}`, amount:p.amount, t:Date.now()});
+    saveState(); renderBalance(); renderHistory();
+  }
+  toast(`🎉 أُضيف ${p.amount} 💎 إلى رصيدك`);
+  closeModal('spinModal');
+}
+
+function claimFree(idx, amount){
+  const k = 'free_'+idx;
+  if(state.tasks[k]){ toast('استلمتها بالفعل'); return;}
+  state.tasks[k] = true;
+  state.balance += amount;
+  state.history.unshift({text:`هدية مجانية`, amount, t:Date.now()});
+  saveState(); renderBalance(); renderHistory();
+  toast(`+${amount} 💎`);
+  haptic('success');
+}
+
+function doTask(id){
+  const t = TASKS.find(x=>x.id===id); if(!t) return;
+  if(t.action && t.action.startsWith('http')){
+    window.open(t.action,'_blank');
+  } else if(t.action==='share'){
+    if(navigator.share) navigator.share({title:'Telegram Stars', url:location.href}); else toast('انسخ الرابط وشاركه');
+  }
+  // auto-complete simple ones; gated tasks check progress
+  let canComplete = true;
+  if(t.type==='ref') canComplete = state.refs >= t.target;
+  if(t.type==='play') canComplete = (state.tasks.playCount||0) >= t.target;
+  if(t.type==='win') canComplete = state.wins >= t.target;
+  if(canComplete){
+    state.tasks[id] = {done:true};
+    state.balance += t.reward;
+    state.history.unshift({text:`مهمة: ${t.title}`, amount:t.reward, t:Date.now()});
+    saveState(); renderBalance(); renderTasks(); renderHistory();
+    toast(`+${t.reward} 💎 مهمة مكتملة`);
+    haptic('success');
+  } else {
+    toast('أكمل الشروط أولًا');
+  }
+}
+
+function dailyClaim(){
+  const now = Date.now();
+  if(now - state.lastDaily < 24*3600*1000){ toast('عُد لاحقًا'); return;}
+  state.balance += state.settings.daily;
+  state.lastDaily = now;
+  state.history.unshift({text:'مكافأة يومية', amount:state.settings.daily, t:now});
+  saveState(); renderBalance(); renderHistory(); updateDailyTimer();
+  toast(`+${state.settings.daily} 💎`);
+  haptic('success');
+}
+
+function updateDailyTimer(){
+  const left = 24*3600*1000 - (Date.now()-state.lastDaily);
+  const el = $('#dailyTimer'); const btn = $('#dailyBtn');
+  if(left <= 0){ el.textContent='جاهز للمطالبة'; btn.disabled=false; btn.classList.remove('opacity-50');}
+  else{
+    const h = Math.floor(left/3600000), m=Math.floor(left%3600000/60000), s=Math.floor(left%60000/1000);
+    el.textContent = `متاح خلال ${h}س ${m}د ${s}ث`;
+    btn.disabled = true; btn.classList.add('opacity-50');
+  }
+}
+
+function copyRef(){
+  const txt = $('#refLink').value;
+  navigator.clipboard?.writeText(txt);
+  toast('📋 تم نسخ الرابط');
+  haptic('success');
+}
+
+function inviteFriends(){
+  const url = $('#refLink').value;
+  const text = encodeURIComponent('🎁 انضم إلى Telegram Stars واربح هدايا حقيقية!');
+  window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${text}`,'_blank');
+  // simulate referral increase
+  state.refs += 1; saveState(); renderBalance();
+}
+
+/* ============================================================
+   ADMIN
+   ============================================================ */
+function openAdmin(){ openModal('adminLogin'); $('#adminPass').value=''; setTimeout(()=>$('#adminPass').focus(),100);}
+function adminLogin(){
+  if($('#adminPass').value.trim() === ADMIN_PASS){
+    closeModal('adminLogin');
+    $('#adm-balance').value = state.balance;
+    $('#adm-winrate').value = state.settings.winrate;
+    $('#adm-daily').value = state.settings.daily;
+    $('#adm-maint').classList.toggle('on', state.settings.maintenance);
+    $('#adm-withdraw').classList.toggle('on', state.settings.withdraw);
+    openModal('adminPanel');
+  } else { toast('❌ كلمة مرور خاطئة'); haptic('error');}
+}
+function admSet(k){ if(k==='balance'){ state.balance = +$('#adm-balance').value||0; saveState(); renderBalance(); toast('✓ تم التحديث');}}
+function admSave(){
+  state.balance = +$('#adm-balance').value||0;
+  state.settings.winrate = +$('#adm-winrate').value;
+  state.settings.daily = +$('#adm-daily').value||50;
+  state.settings.maintenance = $('#adm-maint').classList.contains('on');
+  state.settings.withdraw = $('#adm-withdraw').classList.contains('on');
+  saveState(); renderBalance();
+  toast('✅ تم حفظ الإعدادات');
+  closeModal('adminPanel');
+}
+function admBroadcast(){ const m = $('#adm-broadcast').value.trim(); if(!m) return; toast('📢 '+m); $('#adm-broadcast').value='';}
+function admReset(){ if(!confirm('تصفير كل البيانات؟')) return; localStorage.removeItem(LS_KEY); location.reload();}
+function admExport(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download='tg-stars-export.json'; a.click();
+}
+
+/* ============================================================
+   UI HELPERS
+   ============================================================ */
+function openModal(id){ $('#'+id).classList.add('show'); document.body.classList.add('lock');}
+function closeModal(id){ $('#'+id).classList.remove('show'); document.body.classList.remove('lock');}
+function toggleDemo(force){
+  state.demo = (force===undefined) ? !state.demo : force;
+  saveState(); renderPlayBtn();
+  if(state.demo) openModal('demoModal'); else closeModal('demoModal');
+}
+function switchPage(name){
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  $('#page-'+name).classList.add('active');
+  $$('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.page===name));
+  haptic('light');
+  if(name==='play') renderLiveFeed();
+  if(name==='profile') renderHistory();
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.style.opacity=1; t.style.transform='translate(-50%, 0)';
+  clearTimeout(window.__toast); window.__toast = setTimeout(()=>{ t.style.opacity=0;}, 2400);
+}
+function formatNum(n){ return n.toLocaleString('en-US');}
+function haptic(type){
+  try{
+    const tg = window.Telegram?.WebApp;
+    if(tg?.HapticFeedback){
+      if(type==='success'||type==='error'||type==='warning') tg.HapticFeedback.notificationOccurred(type);
+      else tg.HapticFeedback.impactOccurred(type==='medium'?'medium':'light');
+    } else if(navigator.vibrate){ navigator.vibrate(type==='success'?[30,30,30]:20);}
+  }catch(e){}
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function initTelegram(){
+  try{
+    const tg = window.Telegram?.WebApp;
+    if(tg){
+      tg.ready(); tg.expand();
+      tg.setHeaderColor?.('#0e1621');
+      tg.setBackgroundColor?.('#0e1621');
+      const u = tg.initDataUnsafe?.user;
+      if(u){
+        const nm = (u.first_name||'') + (u.last_name?' '+u.last_name:'');
+        if(nm){ $('#userName').textContent = nm; $('#profileName').textContent = nm;}
+        if(u.photo_url){ $('#avatarImg').src = u.photo_url; $('#profileAvatar').src = u.photo_url;}
+        const refUrl = `https://t.me/share/url?url=https://t.me/TelegramStarsBot?start=ref_${u.id||'guest'}`;
+        $('#refLink').value = `https://t.me/TelegramStarsBot?start=ref_${u.id||'guest'}`;
+      } else {
+        $('#refLink').value = `https://t.me/TelegramStarsBot?start=ref_${Math.random().toString(36).slice(2,9)}`;
+      }
+    } else {
+      $('#refLink').value = `https://t.me/TelegramStarsBot?start=ref_${Math.random().toString(36).slice(2,9)}`;
+    }
+  }catch(e){
+    $('#refLink').value = `https://t.me/TelegramStarsBot?start=ref_${Math.random().toString(36).slice(2,9)}`;
+  }
+}
+
+function bindEvents(){
+  $('#playBtn').onclick = play;
+  $('#demoToggle').onclick = ()=>toggleDemo();
+  $('#avatarBtn').onclick = openAdmin;
+  $('#dailyBtn').onclick = dailyClaim;
+  $('#copyRef').onclick = copyRef;
+  $('#inviteBtn').onclick = inviteFriends;
+  $('#contactBtn').onclick = ()=>window.open('https://t.me/og5_i','_blank');
+  $('#closeBtn').onclick = ()=>{ try{ window.Telegram?.WebApp?.close?.(); }catch(e){} };
+  $$('.nav-btn').forEach(b=> b.onclick = ()=>switchPage(b.dataset.page));
+  $('#adminPass').addEventListener('keydown', e=>{ if(e.key==='Enter') adminLogin(); });
+}
+
+function startTickers(){
+  setInterval(updateDailyTimer, 1000);
+  setInterval(()=>{ if($('#page-play').classList.contains('active')) renderLiveFeed();}, 8000);
+  // tournament timer (end of week)
+  setInterval(()=>{
+    const now = new Date();
+    const end = new Date(now); end.setDate(end.getDate() + (7 - end.getDay()));
+    end.setHours(23,59,59,0);
+    const left = end - now;
+    const d = Math.floor(left/86400000), h=Math.floor(left%86400000/3600000), m=Math.floor(left%3600000/60000);
+    const el = $('#tourTimer'); if(el) el.textContent = `${d}ي ${h}س ${m}د`;
+    const bar = $('#tourBar'); if(bar) bar.style.width = ((7-d)/7*100)+'%';
+  }, 1000);
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  initTelegram();
+  renderBets();
+  renderPrizes();
+  renderWinGrid();
+  renderPlayBtn();
+  renderBalance();
+  renderTasks();
+  renderGifts();
+  renderHistory();
+  renderLeaderboard();
+  renderLiveFeed();
+  bindEvents();
+  startTickers();
+  updateDailyTimer();
+});
+</script>
+</body>
+</html>
